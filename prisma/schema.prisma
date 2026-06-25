@@ -1,0 +1,230 @@
+// ======================================
+// تولید Prisma Client برای ارتباط با دیتابیس
+// ======================================
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ======================================
+// اتصال پروژه به دیتابیس SQLite
+// ======================================
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ======================================
+// جدول پزشکان
+// ======================================
+model Doctor {
+  // شناسه یکتای پزشک
+  id Int @id @default(autoincrement())
+
+  // نام پزشک
+  name String
+
+  // تخصص پزشک
+  specialty String
+
+  // شماره تماس پزشک
+  // هر شماره تماس فقط برای یک پزشک قابل ثبت است.
+  phone String @unique
+
+  // زمان ثبت پزشک در سامانه
+  createdAt DateTime @default(now())
+
+  // زمان آخرین ویرایش اطلاعات پزشک
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // تمام نوبت‌های مربوط به این پزشک
+  appointments Appointment[]
+
+  // برنامه کاری هفتگی پزشک
+  availabilities DoctorAvailability[]
+
+  // حساب کاربری مرتبط با پزشک
+  //
+  // این فیلد اختیاری است، چون ممکن است پزشک در سامانه
+  // ثبت شده باشد اما هنوز برای او نام کاربری و رمز ساخته نشده باشد.
+  user User?
+}
+
+// ======================================
+// جدول بیماران
+// ======================================
+model Patient {
+  // شناسه یکتای بیمار
+  id Int @id @default(autoincrement())
+
+  // نام و نام خانوادگی بیمار
+  name String
+
+  // شماره تماس بیمار
+  // تکراری بودن شماره تماس مجاز نیست.
+  phone String @unique
+
+  // کد ملی بیمار
+  // تکراری بودن کد ملی مجاز نیست.
+  nationalCode String @unique
+
+  // زمان ثبت بیمار
+  createdAt DateTime @default(now())
+
+  // زمان آخرین ویرایش اطلاعات بیمار
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // تمام نوبت‌های بیمار
+  appointments Appointment[]
+}
+
+// ======================================
+// جدول نوبت‌ها
+// ======================================
+model Appointment {
+  // شناسه یکتای نوبت
+  id Int @id @default(autoincrement())
+
+  // تاریخ و ساعت دقیق نوبت
+  appointmentDate DateTime
+
+  // وضعیت نوبت
+  //
+  // نمونه‌ها:
+  // ثبت شده
+  // رزرو شده
+  // تأیید شده
+  // انجام شده
+  // لغو شده
+  // عدم مراجعه
+  status String @default("رزرو شده")
+
+  // توضیحات تکمیلی نوبت
+  // این فیلد اختیاری است.
+  notes String?
+
+  // زمان ثبت نوبت
+  createdAt DateTime @default(now())
+
+  // زمان آخرین ویرایش نوبت
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // شناسه پزشک مربوط به نوبت
+  doctorId Int
+
+  // شناسه بیمار مربوط به نوبت
+  patientId Int
+
+  // ارتباط هر نوبت با یک پزشک
+  doctor Doctor @relation(fields: [doctorId], references: [id])
+
+  // ارتباط هر نوبت با یک بیمار
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  // جلوگیری از ثبت دو نوبت برای یک پزشک
+  // در یک تاریخ و ساعت مشخص
+  @@unique([doctorId, appointmentDate])
+
+  // افزایش سرعت جست‌وجوی نوبت‌های هر بیمار
+  @@index([patientId, appointmentDate])
+}
+
+// ======================================
+// جدول برنامه کاری پزشکان
+//
+// dayOfWeek:
+//
+// 0 = شنبه
+// 1 = یکشنبه
+// 2 = دوشنبه
+// 3 = سه‌شنبه
+// 4 = چهارشنبه
+// 5 = پنج‌شنبه
+// 6 = جمعه
+// ======================================
+model DoctorAvailability {
+  // شناسه یکتا
+  id Int @id @default(autoincrement())
+
+  // شناسه پزشک
+  doctorId Int
+
+  // شماره روز هفته
+  dayOfWeek Int
+
+  // ساعت شروع ویزیت
+  // نمونه: 09:00
+  startTime String
+
+  // ساعت پایان ویزیت
+  // نمونه: 14:00
+  endTime String
+
+  // مدت زمان هر نوبت بر حسب دقیقه
+  slotMinutes Int @default(20)
+
+  // فعال یا غیرفعال بودن روز کاری
+  isActive Boolean @default(true)
+
+  // زمان ثبت برنامه کاری
+  createdAt DateTime @default(now())
+
+  // زمان آخرین ویرایش برنامه کاری
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // ارتباط برنامه کاری با پزشک
+  //
+  // این رابطه باید در یک خط باشد.
+  doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  // هر پزشک برای هر روز هفته فقط یک برنامه کاری دارد.
+  @@unique([doctorId, dayOfWeek])
+
+  // افزایش سرعت دریافت برنامه‌های هر پزشک
+  @@index([doctorId])
+}
+
+// ======================================
+// جدول کاربران سامانه
+//
+// این جدول برای ورود مدیر و پزشکان استفاده می‌شود.
+//
+// نقش‌ها:
+//
+// ADMIN  = مدیر یا منشی با دسترسی کامل
+// DOCTOR = پزشک با دسترسی فقط به پنل خودش
+// ======================================
+model User {
+  // شناسه یکتای حساب کاربری
+  id Int @id @default(autoincrement())
+
+  // نام کاربری برای ورود
+  username String @unique
+
+  // رمز عبور هش‌شده
+  //
+  // رمز اصلی هرگز مستقیم در دیتابیس ذخیره نمی‌شود.
+  passwordHash String
+
+  // نقش کاربر
+  role String @default("DOCTOR")
+
+  // شناسه پزشک مرتبط با این حساب
+  //
+  // برای مدیر، این مقدار خالی می‌ماند.
+  // برای پزشک، به پرونده همان پزشک متصل می‌شود.
+  doctorId Int? @unique
+
+  // ارتباط حساب کاربری با پزشک
+  //
+  // این رابطه هم باید در یک خط باشد.
+  doctor Doctor? @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+
+  // زمان ایجاد حساب کاربری
+  createdAt DateTime @default(now())
+
+  // زمان آخرین ویرایش حساب
+  updatedAt DateTime @default(now()) @updatedAt
+
+  // افزایش سرعت دریافت کاربران براساس نقش
+  @@index([role])
+}

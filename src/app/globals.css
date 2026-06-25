@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+/* ======================================
+   رنگ‌ها و ظاهر پایه سامانه
+   ====================================== */
+:root {
+  --app-background: #f5f7fb;
+  --app-foreground: #172033;
+
+  --app-surface: #ffffff;
+  --app-border: #e2e8f0;
+
+  --app-primary: #2563eb;
+  --app-primary-dark: #1d4ed8;
+}
+
+/* ======================================
+   تنظیمات پایه کل پروژه
+   ====================================== */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      rgba(37, 99, 235, 0.1),
+      transparent 28rem
+    ),
+    radial-gradient(
+      circle at 0% 100%,
+      rgba(14, 165, 233, 0.08),
+      transparent 30rem
+    ),
+    var(--app-background);
+
+  color: var(--app-foreground);
+
+  /* اعمال مستقیم فونت فارسی در کل سامانه */
+  font-family: "Estedad", Tahoma, Arial, sans-serif !important;
+
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.9;
+  text-rendering: optimizeLegibility;
+}
+
+/* ======================================
+   اجبار فونت روی تمام متن‌ها و کنترل‌های فرم
+   ====================================== */
+body *,
+button,
+input,
+select,
+textarea,
+option {
+  font-family: "Estedad", Tahoma, Arial, sans-serif !important;
+}
+
+/* ======================================
+   انتخاب متن
+   ====================================== */
+::selection {
+  background: #bfdbfe;
+  color: #1e3a8a;
+}
+
+/* ======================================
+   هماهنگی فرم‌ها
+   ====================================== */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+input,
+select,
+textarea {
+  text-align: right;
+}
+
+/* شماره تماس، ساعت و تاریخ */
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+input[type="time"] {
+  direction: ltr;
+  text-align: right;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+
+/* ======================================
+   Focus حرفه‌ای برای فرم‌ها و لینک‌ها
+   ====================================== */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, 0.25);
+  outline-offset: 2px;
+}
+
+/* ======================================
+   اسکرول‌بار
+   ====================================== */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border: 2px solid #f1f5f9;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ======================================
+   تنظیمات موبایل
+   ====================================== */
+@media (max-width: 640px) {
+  body {
+    font-size: 14px;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font-size: 16px;
+  }
+}
+
+/* ======================================
+   کاهش حرکت برای کاربران دارای این تنظیم
+   ====================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
